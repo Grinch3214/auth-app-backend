@@ -1,32 +1,36 @@
-import { ConflictException, Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+// auth.service.ts
+import { Injectable, ConflictException } from '@nestjs/common';
+import { eq } from 'drizzle-orm';
+import { db } from '../db';
+import { users } from '../db/schema';
 import { RegisterRequest } from './dto/register.dto';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly prismaService: PrismaService) {}
-
   async register(dto: RegisterRequest) {
     const { name, email, password } = dto;
 
-    const existUser = await this.prismaService.user.findUnique({
-      where: {
-        email,
-      },
-    });
+    const existingUser = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
 
-    if (existUser) {
-      throw new ConflictException('Use another email');
+    if (existingUser.length > 0) {
+      throw new ConflictException('Пользователь с таким email уже существует');
     }
 
-    const user = await this.prismaService.user.create({
-      data: {
+    // const hashedPassword = await bcrypt.hash(password, 10);
+
+    const [newUser] = await db
+      .insert(users)
+      .values({
         name,
         email,
-        password,
-      },
-    });
+        password, // or I can use hashedPassword
+      })
+      .returning();
 
-    return user;
+    return newUser;
   }
 }
