@@ -9,7 +9,6 @@ export class AuthController {
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
   async register(@Body() dto: RegisterRequest) {
-    console.log(dto);
     return await this.authService.register(dto);
   }
 }
