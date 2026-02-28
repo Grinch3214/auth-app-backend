@@ -1,6 +1,7 @@
 // auth.service.ts
 import { Injectable, ConflictException } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
+import * as argon2 from 'argon2';
 import { db } from '../db';
 import { users } from '../db/schema';
 import { RegisterRequest } from './dto/register.dto';
@@ -20,14 +21,14 @@ export class AuthService {
       throw new ConflictException('Пользователь с таким email уже существует');
     }
 
-    // const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await argon2.hash(password);
 
     const [newUser] = await db
       .insert(users)
       .values({
         name,
         email,
-        password, // or I can use hashedPassword
+        password: hashedPassword,
       })
       .returning();
 
