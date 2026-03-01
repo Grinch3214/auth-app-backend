@@ -11,9 +11,9 @@ import { JwtStrategy } from './jwt.strategy';
       imports: [ConfigModule],
       // @ts-ignore
       useFactory: async (configService: ConfigService) => ({
-        secret: configService.get<string>('JWT_SECRET')!,
+        secret: configService.get<string>('JWT_SECRET'),
         signOptions: {
-          expiresIn: configService.get<string>('JWT_ACCESS_TOKEN_TTL')!,
+          expiresIn: configService.get<string>('JWT_ACCESS_TOKEN_TTL'),
         },
       }),
       inject: [ConfigService],
